@@ -292,8 +292,16 @@ def make_web_handler(server_host):
                     command["room"] = room_id
                     command["device"] = device_id
                     response = request(server_host, command)
-                    messages = {b"0": "Command sent.", b"1": "Device reported success.", b"2": "Server rejected the command."}
-                    self.send_json(200, {"response": messages.get(response, f"Unexpected response: {response!r}")})
+                    results = {
+                        b"0": ("no_response", "No response from this room. The device may be offline."),
+                        b"1": ("success", "Changed successfully."),
+                        b"2": ("rejected", "This device could not complete the command."),
+                    }
+                    status, message = results.get(
+                        response,
+                        ("no_response", "No response from this room. The device may be offline."),
+                    )
+                    self.send_json(200, {"status": status, "message": message})
                 else:
                     self.send_json(404, {"error": "Not found"})
             except (OSError, RuntimeError, ValueError, json.JSONDecodeError) as error:

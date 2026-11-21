@@ -289,11 +289,11 @@ def main():
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
         server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server.bind((HOST, PORT))
+        server.bind(("", PORT))
         server.listen()
         server.settimeout(1)
 
-        logger.info("Listening for TCP clients on %s:%s", HOST, PORT)
+        logger.info("Listening for TCP clients on all local interfaces:%s", PORT)
         discover_rooms()
         logger.info("Available rooms: %s", ", ".join(rooms) or "none")
 
@@ -332,7 +332,8 @@ def main():
 
                 with client:
                     logger.info("Client connected: %s:%s", address[0], address[1])
-                    if ipaddress.ip_address(address[0]) not in WIFI_NETWORK:
+                    client_ip = ipaddress.ip_address(address[0])
+                    if not client_ip.is_loopback and client_ip not in WIFI_NETWORK:
                         logger.warning("Rejected client outside local network: %s", address[0])
                         client.sendall(b"2")
                         continue
